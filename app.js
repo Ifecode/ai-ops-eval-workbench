@@ -3,7 +3,7 @@ import {
   FAILURE_MODES,
   SAMPLE_EVALUATIONS,
   READINESS_PILLARS
-} from "./data.js";
+} from "./data.js?v=2";
 
 const STORAGE_KEYS = {
   EVALUATIONS: "ai_ops_workbench_evaluations_v1",
@@ -294,11 +294,15 @@ function showToast(msg) {
 }
 
 function switchTab(tabName) {
+  if (!els.tabs[tabName] || !els.panels[tabName]) return;
   appState.activeTab = tabName;
   for (const key of Object.keys(els.tabs)) {
     const selected = key === tabName;
-    els.tabs[key].setAttribute("aria-selected", String(selected));
-    els.panels[key].hidden = !selected;
+    if (els.tabs[key]) els.tabs[key].setAttribute("aria-selected", String(selected));
+    if (els.panels[key]) els.panels[key].hidden = !selected;
+  }
+  if (window.location.hash !== "#" + tabName) {
+    window.history.replaceState(null, "", "#" + tabName);
   }
   if (tabName === "log") {
     renderAuditLog();
@@ -1083,3 +1087,8 @@ bindEvents();
 updateBadges();
 syncFormFromCurrentCase();
 renderReadiness();
+
+const initialTab = window.location.hash.replace(/^#/, "");
+if (initialTab && els.tabs[initialTab]) {
+  switchTab(initialTab);
+}
