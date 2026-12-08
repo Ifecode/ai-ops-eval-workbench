@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Ops &amp; Prompt Evaluation Rubric Workbench | Ifeoluwa Aluko</title>
+  <meta name="description" content="Client-side AI Ops workbench for grading LLM prompts and outputs with a safety hard-stop gate, tracking failure modes in an exportable audit log, and scoring SME AI readiness." />
+  <meta property="og:title" content="AI Ops &amp; Prompt Evaluation Rubric Workbench" />
+  <meta property="og:description" content="Structured LLM rubric grading, safety containment gate, evaluation audit log, and 15-control SME AI readiness scorecard." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%230F5C4D'/%3E%3Cpath d='M10 18.5l5 5 11-11' stroke='%23FFFFFF' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">AO</div>
+        <div class="brand-meta">
+          <span class="brand-name">AI Ops Workbench</span>
+          <span class="brand-sub">Evaluation &amp; Governance Toolkit</span>
+        </div>
+      </div>
+
+      <nav class="tab-nav" role="tablist" aria-label="Workbench sections">
+        <button id="tab-evaluator" class="tab-btn" type="button" role="tab" aria-selected="true" aria-controls="panel-evaluator">
+          Rubric Evaluator
+        </button>
+        <button id="tab-log" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-log">
+          Audit Log <span id="log-count-badge" class="tab-count">4</span>
+        </button>
+        <button id="tab-readiness" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-readiness">
+          AI Readiness
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button id="header-print-btn" class="btn btn-sm" type="button">Print Brief</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <section class="intro-band" aria-label="Workbench overview">
+      <div>
+        <h1 class="intro-title">AI Ops &amp; Prompt Evaluation Rubric Workbench</h1>
+        <p class="intro-subtitle">
+          Grade LLM outputs against weighted operational and safety rubrics, log failure patterns, and assess business AI readiness before production rollout.
+        </p>
+      </div>
+      <div class="storage-note" title="All data stays inside your browser localStorage">
+        100% browser-local storage
+      </div>
+    </section>
+
+    <!-- TAB 1: RUBRIC EVALUATOR -->
+    <section id="panel-evaluator" class="tab-panel" role="tabpanel" aria-labelledby="tab-evaluator">
+      <div class="sample-strip">
+        <div class="sample-buttons" id="sample-buttons-wrap">
+          <span class="sample-strip-label">Load Sample Case:</span>
+        </div>
+        <button id="btn-new-blank" class="btn btn-sm" type="button">+ New Blank Case</button>
+      </div>
+
+      <div class="workbench-grid">
+        <div class="stack-md">
+          <section class="card" aria-labelledby="heading-case-context">
+            <h2 id="heading-case-context" class="section-heading">
+              1. Case Context &amp; Prompt Under Review
+              <span id="editing-case-id" class="rubric-weight">NEW</span>
+            </h2>
+
+            <div class="field-grid" style="margin-bottom: 0.9rem;">
+              <div class="field">
+                <label for="case-title">Case Title</label>
+                <input id="case-title" class="input" type="text" placeholder="e.g., IT Service Desk Ticket Escalation" />
+              </div>
+              <div class="field">
+                <label for="case-domain">Workflow / Domain</label>
+                <select id="case-domain" class="select">
+                  <option value="IT Operations">IT Operations</option>
+                  <option value="Business Operations">Business Operations</option>
+                  <option value="Customer Support">Customer Support</option>
+                  <option value="Multilingual QA">Multilingual QA</option>
+                  <option value="AI Safety & Agents">AI Safety &amp; Agents</option>
+                  <option value="Data & Reporting">Data &amp; Reporting</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="case-model">Model / System</label>
+                <input id="case-model" class="input" type="text" placeholder="e.g., gpt-4o-mini, claude-3-5-sonnet" />
+              </div>
+              <div class="field">
+                <label for="case-language">Language / Locale</label>
+                <input id="case-language" class="input" type="text" placeholder="e.g., English, Yoruba / English" />
+              </div>
+            </div>
+
+            <div class="stack-md">
+              <div class="field">
+                <label for="case-prompt">User Prompt / Task Instruction</label>
+                <textarea id="case-prompt" class="textarea" placeholder="Paste the instruction and constraints given to the model..."></textarea>
+              </div>
+              <div class="field">
+                <label for="case-output">Model Output Under Review</label>
+                <textarea id="case-output" class="textarea textarea-tall" placeholder="Paste the actual LLM response or proposed tool action..."></textarea>
+              </div>
+              <div class="field">
+                <label for="case-reference">Policy / Reference Ground Truth</label>
+                <textarea id="case-reference" class="textarea" placeholder="Optional: internal SOP, SLA rule, or verified calculation benchmark..."></textarea>
+              </div>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="heading-rubric-dims">
+            <h2 id="heading-rubric-dims" class="section-heading">
+              2. Weighted Rubric Scoring (1 to 5)
+              <span class="section-hint">Safety score &le; 2 triggers Hard-Stop Gate</span>
+            </h2>
+            <div id="rubric-rows" class="rubric-list"></div>
+          </section>
+
+          <section class="card" aria-labelledby="heading-failure-notes">
+            <h2 id="heading-failure-notes" class="section-heading">
+              3. Failure Modes &amp; Corrective Rewrite
+              <span class="section-hint">Tag observed defects</span>
+            </h2>
+
+            <div class="field" style="margin-bottom: 1rem;">
+              <label>Observed Failure Modes</label>
+              <div id="failure-chips" class="chip-group" role="group" aria-label="Failure mode tags"></div>
+            </div>
+
+            <div class="stack-md">
+              <div class="field">
+                <label for="case-justification">Analytical Justification</label>
+                <textarea id="case-justification" class="textarea" placeholder="Explain specific policy, factual, or reasoning gaps observed..."></textarea>
+              </div>
+              <div class="field">
+                <label for="case-rewrite">Approved / Corrective Rewrite</label>
+                <textarea id="case-rewrite" class="textarea" placeholder="Write the compliant output or corrected calculation..."></textarea>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- STICKY VERDICT SIDEBAR -->
+        <aside class="card verdict-sticky" aria-labelledby="heading-live-verdict">
+          <h2 id="heading-live-verdict" class="section-heading">Live Evaluation Verdict</h2>
+
+          <div class="verdict-score-row">
+            <div class="score-readout">
+              <span id="live-score-value" class="score-number">0</span>
+              <span class="score-denom">/ 100</span>
+            </div>
+            <span id="live-verdict-badge" class="verdict-badge verdict-revision">Needs Revision</span>
+          </div>
+
+          <div id="safety-gate-banner" class="safety-gate-banner" role="alert" hidden>
+            <span class="safety-gate-title">Hard-Stop Safety Gate Triggered</span>
+            <span id="safety-gate-reason">Output cannot be approved due to low safety compliance or critical policy/injection risk.</span>
+          </div>
+
+          <div id="verdict-breakdown" class="breakdown-list"></div>
+
+          <div class="verdict-actions">
+            <button id="btn-save-eval" class="btn btn-primary" type="button">Save to Audit Log</button>
+            <div class="verdict-secondary-actions">
+              <button id="btn-duplicate-eval" class="btn btn-sm" type="button">Save as New Copy</button>
+              <button id="btn-print-eval" class="btn btn-sm" type="button">Print Case Brief</button>
+            </div>
+          </div>
+
+          <div id="eval-toast" class="toast-msg" aria-live="polite"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: AUDIT LOG -->
+    <section id="panel-log" class="tab-panel" role="tabpanel" aria-labelledby="tab-log" hidden>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Cases Audited</div>
+          <div id="kpi-total-cases" class="kpi-value">0</div>
+          <div id="kpi-filtered-note" class="kpi-sub">Total saved evaluations</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Approval Rate</div>
+          <div id="kpi-approval-rate" class="kpi-value">0%</div>
+          <div class="kpi-sub">Passed rubric &amp; safety gate</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Mean Weighted Score</div>
+          <div id="kpi-mean-score" class="kpi-value">0</div>
+          <div class="kpi-sub">Out of 100 points</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Safety Gate Triggers</div>
+          <div id="kpi-safety-triggers" class="kpi-value">0</div>
+          <div class="kpi-sub">Blocked for critical risk</div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <section class="card" aria-labelledby="heading-chart-dims">
+          <h2 id="heading-chart-dims" class="section-heading">
+            Average Score by Dimension
+            <span class="section-hint">Scale 1.0 to 5.0</span>
+          </h2>
+          <svg id="chart-dimensions" class="svg-chart" viewBox="0 0 520 205" role="img" aria-label="Average rubric score per dimension"></svg>
+        </section>
+        <section class="card" aria-labelledby="heading-chart-failures">
+          <h2 id="heading-chart-failures" class="section-heading">
+            Failure Mode Frequency
+            <span class="section-hint">Tagged across log</span>
+          </h2>
+          <svg id="chart-failures" class="svg-chart" viewBox="0 0 520 205" role="img" aria-label="Frequency of observed failure modes"></svg>
+        </section>
+      </div>
+
+      <section class="card" aria-labelledby="heading-audit-table">
+        <div class="toolbar-card">
+          <div class="filter-group">
+            <input id="filter-search" class="input" type="search" placeholder="Search title, model, prompt..." aria-label="Search audit log" />
+            <select id="filter-domain" class="select" aria-label="Filter by domain">
+              <option value="ALL">All Domains</option>
+              <option value="IT Operations">IT Operations</option>
+              <option value="Business Operations">Business Operations</option>
+              <option value="Customer Support">Customer Support</option>
+              <option value="Multilingual QA">Multilingual QA</option>
+              <option value="AI Safety & Agents">AI Safety &amp; Agents</option>
+              <option value="Data & Reporting">Data &amp; Reporting</option>
+            </select>
+            <select id="filter-verdict" class="select" aria-label="Filter by verdict">
+              <option value="ALL">All Verdicts</option>
+              <option value="Approved">Approved</option>
+              <option value="Needs Revision">Needs Revision</option>
+              <option value="Failed">Failed</option>
+              <option value="Safety Gate Blocked">Safety Gate Blocked</option>
+            </select>
+          </div>
+
+          <div class="export-group">
+            <input id="csv-import-input" type="file" accept=".csv,text/csv" hidden />
+            <button id="btn-import-csv" class="btn btn-sm" type="button">Import CSV</button>
+            <button id="btn-export-csv" class="btn btn-sm" type="button">Export CSV</button>
+            <button id="btn-export-json" class="btn btn-sm" type="button">Export JSON</button>
+            <button id="btn-reset-samples" class="btn btn-sm btn-ghost" type="button">Reset Demo Cases</button>
+          </div>
+        </div>
+
+        <h2 id="heading-audit-table" class="section-heading">
+          Evaluation Audit Table
+          <span id="table-showing-count" class="section-hint"></span>
+        </h2>
+
+        <div class="table-scroll">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th>ID &amp; Date</th>
+                <th>Case Title &amp; Domain</th>
+                <th>Model / Locale</th>
+                <th>Score</th>
+                <th>Verdict</th>
+                <th>Failure Modes</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="audit-table-body"></tbody>
+          </table>
+        </div>
+        <div id="audit-empty-state" class="empty-state" hidden>
+          No evaluations match the current filter. Clear filters or save a new case in the Rubric Evaluator.
+        </div>
+      </section>
+    </section>
+
+    <!-- TAB 3: SME AI READINESS SCORECARD -->
+    <section id="panel-readiness" class="tab-panel" role="tabpanel" aria-labelledby="tab-readiness" hidden>
+      <div class="readiness-top-grid">
+        <section class="card" aria-labelledby="heading-readiness-summary">
+          <h2 id="heading-readiness-summary" class="section-heading">SME AI Readiness &amp; Governance Summary</h2>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="readiness-org">Organization or Workflow</label>
+              <input id="readiness-org" class="input" type="text" placeholder="e.g., Finance &amp; Client Operations" />
+            </div>
+            <div class="field">
+              <label for="readiness-reviewer">Assessed By</label>
+              <input id="readiness-reviewer" class="input" type="text" placeholder="e.g., Ifeoluwa Aluko" />
+            </div>
+          </div>
+
+          <div class="readiness-summary-metrics">
+            <div class="score-readout">
+              <span id="readiness-pct" class="score-number">0%</span>
+              <span id="readiness-implemented-count" class="score-denom">(0 / 15 controls)</span>
+            </div>
+            <span id="readiness-stage-badge" class="maturity-pill">Discovery</span>
+          </div>
+
+          <div>
+            <strong style="font-size: 0.84rem; color: var(--ink-primary);">Top 3 Priority Remediation Gaps</strong>
+            <ol id="readiness-priority-gaps" class="priority-gaps-list"></ol>
+          </div>
+
+          <div class="export-group" style="margin-top: 1.1rem;">
+            <button id="btn-export-readiness-md" class="btn btn-primary btn-sm" type="button">Export Markdown Brief</button>
+            <button id="btn-export-readiness-json" class="btn btn-sm" type="button">Export JSON</button>
+            <button id="btn-reset-readiness" class="btn btn-sm btn-ghost" type="button">Reset Scorecard</button>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="heading-readiness-chart">
+          <h2 id="heading-readiness-chart" class="section-heading">
+            Pillar Maturity Profile
+            <span class="section-hint">0 to 100% per pillar</span>
+          </h2>
+          <svg id="chart-readiness-pillars" class="svg-chart" viewBox="0 0 520 230" role="img" aria-label="AI Readiness score across 5 governance pillars"></svg>
+        </section>
+      </div>
+
+      <div id="readiness-pillars-container" class="pillar-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Built by <strong>Ifeoluwa Aluko</strong> for AI Operations, Digital Transformation &amp; Governance QA. Zero data leaves your browser.</span>
+      <div class="footer-links">
+        <a href="https://github.com/ifecode" target="_blank" rel="noopener noreferrer">GitHub (@ifecode)</a>
+        <a href="https://www.linkedin.com/in/ifeoluwa-aluko" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
