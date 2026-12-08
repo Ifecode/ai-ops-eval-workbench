@@ -230,12 +230,14 @@ const els = {
   tabs: {
     evaluator: document.getElementById("tab-evaluator"),
     log: document.getElementById("tab-log"),
-    readiness: document.getElementById("tab-readiness")
+    readiness: document.getElementById("tab-readiness"),
+    guide: document.getElementById("tab-guide")
   },
   panels: {
     evaluator: document.getElementById("panel-evaluator"),
     log: document.getElementById("panel-log"),
-    readiness: document.getElementById("panel-readiness")
+    readiness: document.getElementById("panel-readiness"),
+    guide: document.getElementById("panel-guide")
   },
   logCountBadge: document.getElementById("log-count-badge"),
   sampleButtonsWrap: document.getElementById("sample-buttons-wrap"),
@@ -1049,6 +1051,30 @@ function bindEvents() {
     appState.readiness = defaultReadinessState();
     saveReadiness(appState.readiness);
     renderReadiness();
+  });
+
+  // Tab 4 guide navigation & quick actions
+  document.getElementById("btn-open-guide").addEventListener("click", () => {
+    switchTab("guide");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  document.getElementById("guide-try-sample").addEventListener("click", () => {
+    appState.currentCase = structuredClone(SAMPLE_EVALUATIONS[0]);
+    syncFormFromCurrentCase();
+    switchTab("evaluator");
+    showToast("Loaded sample case " + SAMPLE_EVALUATIONS[0].id + ".");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  document.getElementById("guide-open-log").addEventListener("click", () => {
+    switchTab("log");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  document.getElementById("guide-open-readiness").addEventListener("click", () => {
+    switchTab("readiness");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   });
 }
 

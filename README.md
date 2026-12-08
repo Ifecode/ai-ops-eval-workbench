@@ -12,6 +12,7 @@ Most business teams adopt AI tools informally without structured QA rubrics, saf
 - **Hard-Stop Safety Gate:** Automatically overrides approval to `Safety Gate Blocked` whenever Safety Compliance scores `2` or below, or when `Prompt Injection Risk` or `PII / Policy Breach` is tagged.
 - **Evaluation Audit Log & SVG Analytics:** Tracks evaluated cases in `localStorage` with instant search and filtering, pure-SVG dimension average and failure-mode frequency charts, CSV round-trip import/export, JSON export, and print-ready leadership briefs.
 - **SME AI Readiness Scorecard:** Assesses 15 operational controls across 5 pillars (`Data Quality & Access Controls`, `Workflow & Human-in-the-Loop Design`, `Evaluation & Quality Assurance`, `Vendor, Cost & License Governance`, and `Staff Onboarding & Change Management`), surfaces the top 3 priority remediation actions, and exports a Markdown readiness brief.
+- **Plain-Language How-to-Use Walkthrough:** Explains the 3-step workflow, rubric weights, safety gate rule, CSV round-trip workflow, and real business use cases in under 60 seconds for non-technical reviewers.
 
 ## Pre-Loaded Sample Cases
 
